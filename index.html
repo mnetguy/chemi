@@ -3863,9 +3863,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bell-p
     copy.classList.add('out');
     setTimeout(() => { copy.querySelector('h1').textContent = h; copy.querySelector('p').textContent = p; copy.classList.remove('out'); }, 450);
   }
-  function restart() { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!paused && !document.hidden) go(i + 1); }, 6000); }
+  /* 움직임 줄이기 설정이어도 사진은 넘어가요(페이드만 없이). 마우스를 올려도 멈추지 않아요. */
+  function restart() { clearInterval(timer); timer = setInterval(() => { if (!paused && !document.hidden) go(i + 1); }, 5000); }
   const hero = copy.closest('.hero-photo');
-  hero.addEventListener('mouseenter', () => paused = true); hero.addEventListener('mouseleave', () => paused = false);
   hero.addEventListener('focusin', () => paused = true); hero.addEventListener('focusout', () => paused = false);
   paint(); restart();
 })();
