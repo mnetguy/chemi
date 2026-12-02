@@ -790,6 +790,9 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
 .badges { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0 0 0 6px; vertical-align: middle; } p.badges { margin: 0 0 8px; }
 .vbadge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); white-space: nowrap; }
 .vf-pick { border: 0; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.oauth { display: grid; gap: 8px; margin-bottom: 4px; }
+.oa-kakao { background: #FEE500; color: #191919; border-color: #FEE500; }
+.oa-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 6px 0 0; } .oa-or::before, .oa-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .dn-box { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--a); margin: 6px 0; font-size: 14px; }
 .dn-box b:first-child { font-size: 16px; }
 .mcard .dn-on { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--a); }
@@ -1080,6 +1083,11 @@ textarea:focus { border-color: var(--who, var(--ink)); }
       <div class="notice" id="join-reason" hidden></div>
       <div class="notice" id="join-login" hidden><b>로그인이 필요해요</b>지금 케미는 claude.ai 계정으로 로그인해요. claude.ai에 로그인한 뒤 공유받은 링크를 다시 열면 가입할 수 있어요.</div>
       <form class="auth-box" id="auth-box" hidden novalidate>
+        <div class="oauth" id="oauth" hidden>
+          <button type="button" class="btn big oa-kakao" data-oauth="kakao" hidden>카카오로 3초 만에 시작하기</button>
+          <button type="button" class="btn big line oa-google" data-oauth="google" hidden>Google로 계속하기</button>
+          <p class="oa-or"><span>또는 이메일로</span></p>
+        </div>
         <div class="auth-tabs" role="tablist"><button type="button" role="tab" class="on" data-auth-mode="in" aria-selected="true">로그인</button><button type="button" role="tab" data-auth-mode="up" aria-selected="false">이메일로 가입</button></div>
         <label class="field"><span>이메일</span><input type="email" id="auth-email" autocomplete="email" maxlength="120" required></label>
         <label class="field"><span>비밀번호</span><input type="password" id="auth-pw" autocomplete="current-password" minlength="8" maxlength="72" required><small class="help" id="auth-pw-help">8자 이상</small></label>
@@ -4211,7 +4219,7 @@ document.addEventListener('click', async e => {
 });
 
 /* 운영자: 유입·전환 퍼널 */
-const FUNNEL = [['visit', '방문(하루 1회)'], ['aq_start', '몰빵 테스트 시작'], ['aq_done', '몰빵 테스트 완료'], ['aq_signup_click', '결과 보려고 가입 클릭'], ['signup', '가입'], ['profile_done', '프로필 완성'], ['req_apply', '매칭 신청'], ['req_test', '정밀검사 결제 요청'], ['req_charge', '충전 신청'], ['req_event', '오프라인 신청'], ['aq_share', '몰빵 테스트 공유'], ['cq_start', '커플 궁합 시작'], ['cq_done', '커플 궁합 완료'], ['cq_signup_click', '커플 궁합 가입 클릭'], ['cq_upsell', '커플 정밀진단 이동'], ['cq_share', '커플 궁합 공유'], ['bq_start', '밸런스 게임 시작'], ['bq_done', '밸런스 게임 완료'], ['bq_signup_click', '밸런스 가입 클릭'], ['bq_share', '밸런스 게임 공유'], ['ref_copy', '친구 주선 링크 복사'], ['dinner_open', '디너 초대 창 열기'], ['req_dinner', '디너 초대 보냄'], ['dinner_set', '디너 초대 받기 설정'], ['req_verify', '인증 배지 요청']];
+const FUNNEL = [['visit', '방문(하루 1회)'], ['aq_start', '몰빵 테스트 시작'], ['aq_done', '몰빵 테스트 완료'], ['aq_signup_click', '결과 보려고 가입 클릭'], ['signup', '가입'], ['profile_done', '프로필 완성'], ['req_apply', '매칭 신청'], ['req_test', '정밀검사 결제 요청'], ['req_charge', '충전 신청'], ['req_event', '오프라인 신청'], ['aq_share', '몰빵 테스트 공유'], ['cq_start', '커플 궁합 시작'], ['cq_done', '커플 궁합 완료'], ['cq_signup_click', '커플 궁합 가입 클릭'], ['cq_upsell', '커플 정밀진단 이동'], ['cq_share', '커플 궁합 공유'], ['bq_start', '밸런스 게임 시작'], ['bq_done', '밸런스 게임 완료'], ['bq_signup_click', '밸런스 가입 클릭'], ['bq_share', '밸런스 게임 공유'], ['ref_copy', '친구 주선 링크 복사'], ['dinner_open', '디너 초대 창 열기'], ['req_dinner', '디너 초대 보냄'], ['dinner_set', '디너 초대 받기 설정'], ['req_verify', '인증 배지 요청'], ['oauth_click', '카카오·구글 로그인 클릭']];
 document.addEventListener('click', async e => {
   if (!e.target.closest('#funnel-load')) return;
   const box = $('funnel');
@@ -4668,6 +4676,18 @@ async function sbBoot() {
   window.claude = { use: async n => n === 'db' ? (uid ? db : null) : n === 'user' ? (uid ? user : null) : n === 'assets' ? assets : null };
   /* 로그인 화면 */
   let mode = 'in';
+  /* 카카오·구글 로그인: Supabase에서 켜 둔 것만 버튼을 보여줘요 */
+  fetch(SB_URL + '/auth/v1/settings', { headers: { apikey: SB_KEY } }).then(r => r.json()).then(cfg => {
+    let any = false;
+    document.querySelectorAll('[data-oauth]').forEach(b => { const on = cfg?.external?.[b.dataset.oauth] === true; b.hidden = !on; any = any || on; });
+    $('oauth').hidden = !any;
+  }).catch(() => {});
+  document.addEventListener('click', async e => {
+    const o = e.target.closest('[data-oauth]'); if (!o) return;
+    o.disabled = true; track('oauth_click', { p: o.dataset.oauth });
+    const { error } = await SBc.auth.signInWithOAuth({ provider: o.dataset.oauth, options: { redirectTo: location.origin + location.pathname } });
+    if (error) { o.disabled = false; setStatus('auth-status', 'err', '연결하지 못했어요. 잠시 후 다시 눌러 주세요.'); }
+  });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-auth-mode]'); if (!t) return;
     mode = t.dataset.authMode;
